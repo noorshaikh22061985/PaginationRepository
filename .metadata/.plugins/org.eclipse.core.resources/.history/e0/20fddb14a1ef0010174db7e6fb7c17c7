@@ -1,0 +1,22 @@
+package com.entelens.demo.service;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
+
+import com.entelens.demo.entity.Employee;
+import com.entelens.demo.repository.EmployeeRepository;
+
+@Service
+public class BookService {
+
+    private final EmployeeRepository repo;
+
+    public BookService(EmployeeRepository repo) {
+        this.repo = repo;
+    }
+
+    public Page<Employee> getEmployees(int page, int size) {
+        return repo.findAll(PageRequest.of(page, size));
+    }
+}

@@ -1,0 +1,42 @@
+package com.entelens.demo.controller;
+import org.springframework.data.domain.Page;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
+
+import com.entelens.demo.entity.Employee;
+import com.entelens.demo.service.EmployeeService;
+
+@Controller
+public class BookController {
+
+	//@Autowired
+    private final EmployeeService service;
+
+    public BookController(EmployeeService service) {
+        this.service = service;
+    }
+
+    @GetMapping("/")
+    @ResponseBody
+    public String home() {
+        return "APP IS RUNNING";
+    }
+
+    
+    @GetMapping("/employees")
+    public String employees(
+            @RequestParam(name = "page", defaultValue = "0") int page,
+            Model model) {
+
+        Page<Employee> employeePage = service.getEmployees(page, 5);
+
+        model.addAttribute("employees", employeePage.getContent());
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", employeePage.getTotalPages());
+
+        return "employee";
+    }
+}

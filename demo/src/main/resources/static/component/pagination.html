@@ -1,0 +1,61 @@
+const { createApp, ref } = Vue;
+const { RecycleScroller } = VueVirtualScroller;
+
+createApp({
+    components: { RecycleScroller },
+
+    setup() {
+        const items = ref([]);
+        const page = ref(0);
+        const size = 20;
+        const loading = ref(false);
+        const finished = ref(false);
+
+        const loadMore = async () => {
+            if (loading.value || finished.value) return;
+
+            loading.value = true;
+
+            const response = await fetch(
+                `/api/books?page=${page.value}&size=${size}`
+            );
+
+            const data = await response.json();
+
+            items.value.push(...data.content);
+
+            if (data.last) {
+                finished.value = true;
+            } else {
+                page.value++;
+            }
+
+            loading.value = false;
+        };
+
+        // initial load
+        loadMore();
+
+        return { items, loadMore, loading };
+    },
+
+    template: `
+      <RecycleScroller
+        class="scroller"
+        :items="items"
+        :item-size="60"
+        key-field="id"
+        @update="loadMore">
+
+        <template #default="{ item }">
+          <div class="row">
+            <strong>{{ item.title }}</strong>
+            <span>{{ item.author }}</span>
+          </div>
+        </template>
+
+      </RecycleScroller>
+
+      <div v-if="loading">Loading more...</div>
+    `
+}).mount("#app");
